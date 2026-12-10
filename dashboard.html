@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard - JobConnect</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<nav>
+    <h2>JobConnect</h2>
+    <div>
+        <span>Welcome, {{ user.name }}</span>
+        <a href="/logout">Logout</a>
+    </div>
+</nav>
+
+<div class="dashboard">
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    {% if user.role == "jobseeker" %}
+
+        <h1>Job Seeker Dashboard</h1>
+
+        <div class="card">
+            <h3>Your Skills</h3>
+            <p>{{ user.skills }}</p>
+        </div>
+
+        <h2>Recommended Jobs</h2>
+
+        {% for item in matched_jobs %}
+
+            <div class="job-card">
+                <h3>{{ item.job.title }}</h3>
+
+                <p>Company: {{ item.job.company }}</p>
+                <p>Location: {{ item.job.location }}</p>
+                <p>Required Skills: {{ item.job.skills }}</p>
+
+                <p>{{ item.job.description }}</p>
+
+                <p class="match">
+                    Skill Match: {{ item.percentage }}%
+                </p>
+
+                <form method="POST"
+                      action="{{ url_for('apply', job_id=item.job.id) }}">
+
+                    <button type="submit">Apply Now</button>
+
+                </form>
+            </div>
+
+        {% else %}
+            <p>No matching jobs found. Update your skills or check again later.</p>
+        {% endfor %}
+
+        <h2>All Available Jobs</h2>
+
+        {% for job in jobs %}
+            <div class="job-card">
+                <h3>{{ job.title }}</h3>
+                <p>{{ job.company }} - {{ job.location }}</p>
+                <p>Skills: {{ job.skills }}</p>
+                <p>{{ job.description }}</p>
+
+                <form method="POST"
+                      action="{{ url_for('apply', job_id=job.id) }}">
+                    <button type="submit">Apply Now</button>
+                </form>
+            </div>
+        {% else %}
+            <p>No jobs available.</p>
+        {% endfor %}
+
+        <h2>My Applications</h2>
+
+        {% for application in applications %}
+            <div class="card">
+                <h3>{{ application.title }}</h3>
+                <p>{{ application.company }}</p>
+                <p>Status: {{ application.status }}</p>
+            </div>
+        {% else %}
+            <p>You have not applied for any jobs yet.</p>
+        {% endfor %}
+
+    {% elif user.role == "employer" %}
+
+        <h1>Employer Dashboard</h1>
+
+        <div class="form-container">
+            <h2>Post a Job Vacancy</h2>
+
+            <form method="POST" action="/post-job">
+
+                <input type="text" name="title"
+                       placeholder="Job Title" required>
+
+                <input type="text" name="company"
+                       placeholder="Company Name" required>
+
+                <input type="text" name="location"
+                       placeholder="Job Location" required>
+
+                <input type="text" name="skills"
+                       placeholder="Required Skills (Python, HTML)" required>
+
+                <textarea name="description"
+                          placeholder="Job Description"
+                          required></textarea>
+
+                <button type="submit">Post Job</button>
+
+            </form>
+        </div>
+
+        <h2>Available Jobs</h2>
+
+        {% for job in jobs %}
+            <div class="job-card">
+                <h3>{{ job.title }}</h3>
+                <p>{{ job.company }} - {{ job.location }}</p>
+                <p>{{ job.description }}</p>
+            </div>
+        {% endfor %}
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>
